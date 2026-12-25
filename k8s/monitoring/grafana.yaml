@@ -1,0 +1,47 @@
+deploymentStrategy:
+  type: Recreate
+livenessProbe:
+  initialDelaySeconds: 600
+readinessProbe:
+  timeoutSeconds: 5
+persistence:
+  enabled: true
+  size: 512Mi
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {memory: 512Mi}
+grafana.ini:
+  auth.anonymous:
+    enabled: true
+    org_role: Viewer
+  analytics:
+    reporting_enabled: false
+    check_for_updates: false
+    check_for_plugin_updates: false
+  news:
+    news_feed_enabled: false
+  dashboards:
+    default_home_dashboard_path: /var/lib/grafana/dashboards/default/http.json
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: stream-prom
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc:80
+        isDefault: true
+        editable: false
+        jsonData: {timeInterval: 5s}
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: default
+        type: file
+        updateIntervalSeconds: 10
+        options:
+          path: /var/lib/grafana/dashboards/default
+dashboardsConfigMaps:
+  default: stream-dashboards

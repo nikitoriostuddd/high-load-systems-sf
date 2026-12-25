@@ -1,0 +1,27 @@
+architecture: standalone
+image:
+  digest: sha256:94663aefa4f26531c1f63dfe3d0ea175c45a6b70cd3d30323324a86d928532b0
+auth:
+  enabled: true
+  existingSecret: stream-redis-auth
+  existingSecretPasswordKey: redis-password
+master:
+  kind: Deployment
+  count: 1
+  updateStrategy:
+    type: Recreate
+  persistence:
+    enabled: true
+    size: 1Gi
+  extraFlags:
+    - "--maxmemory 128mb"
+    - "--maxmemory-policy noeviction"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+  service:
+    type: ClusterIP
